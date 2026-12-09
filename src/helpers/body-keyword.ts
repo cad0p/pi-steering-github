@@ -15,9 +15,13 @@
  *
  * Anything unreadable / exec failure / non-zero exit = false
  * (fail-closed).
+ *
+ * The direct path is read through core `ctx.readFile` (S4: a rule never
+ * blocks pi's main thread). `--body-file /dev/stdin` is pi's own
+ * raw-mode terminal and a writer-less FIFO blocks in `open`: a synchronous
+ * read here froze pi twice on 2026-12-08/09 (#67).
  */
 
-import { readFileSync } from "node:fs";
 import {
   expandTildeIfLeading,
   type PredicateContext,
@@ -76,11 +80,9 @@ export async function bodyHasClosingKeyword(
     // expanding it would read the wrong file.
     const abs = resolveAgainstCwd(ctx, parsed.path, parsed.quoted);
     if (abs === null) return false;
-    try {
-      return refRe.test(readFileSync(abs, "utf8"));
-    } catch {
-      return false;
-    }
+    // null = not a regular file / unreadable / over the cap: fail-closed.
+    const text = await ctx.readFile(abs);
+    return text !== null && refRe.test(text);
   }
   // Inline fallback (disabled body-file rules): last-wins across the
   // --body/-b aliases via the bound facade — the same gh/cobra
