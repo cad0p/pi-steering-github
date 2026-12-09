@@ -50,6 +50,7 @@ All notable changes to this project will be documented in this file.
 
 - Migrate hasFlag/getFlagValue to core root (closes #57)
 - Bump flags to CalVer with P3 deletion (closes #57)
+- Bump @cad0p/pi-steering-flags so the #68 release can publish (closes #69) ([#70](https://github.com/cad0p/pi-steering-github/pull/70))
 
 
 ## [Unreleased]
