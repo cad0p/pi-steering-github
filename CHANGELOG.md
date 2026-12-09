@@ -27,6 +27,7 @@ All notable changes to this project will be documented in this file.
 - *(rules)* Merge gate requires the closing keyword in --subject only (closes #15)
 - (closes #17) pr-merge gate must not block gh pr merge --help
 - *(rules)* Ship gh-repo-flag-before-subcommand — roster missing the -R gate (closes #19)
+- Read the direct --body-file path through core ctx.readFile (closes #67) ([#68](https://github.com/cad0p/pi-steering-github/pull/68))
 
 ### 🚜 Refactor
 
