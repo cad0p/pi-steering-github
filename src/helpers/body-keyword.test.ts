@@ -7,6 +7,7 @@
  */
 
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -251,5 +252,38 @@ describe("bodyHasClosingKeyword", () => {
       new Map(),
     );
     assert.equal(await bodyHasClosingKeyword(ctx), false);
+  });
+});
+
+// #67: the direct path is pi's main thread's business. `--body-file
+// /dev/stdin` is pi's own raw-mode terminal and a writer-less FIFO blocks
+// in `open`; both froze pi through a sync read here. mockContext's
+// readFile is the production `ctx.readFile`, so these exercise the real
+// non-blocking path: a regression to a sync read hangs this file (and the
+// static check in src/no-sync-fs.test.ts fails it fast).
+describe("bodyHasClosingKeyword never blocks on a non-regular body path (#67)", () => {
+  it("is false, promptly, for a writer-less FIFO", async () => {
+    const cwd = mkdtempSync(join(tmpdir(), "github-plugin-kw-fifo-"));
+    fixtures.push(cwd);
+    const fifo = join(cwd, "body.fifo");
+    execFileSync("mkfifo", [fifo]);
+    const ctx = makeCtx([{ text: "--body-file" }, { text: fifo }], cwd);
+    assert.equal(await bodyHasClosingKeyword(ctx), false);
+  });
+
+  it("is false for a character device (/dev/null, the /dev/stdin class)", async () => {
+    const ctx = makeCtx(
+      [{ text: "--body-file" }, { text: "/dev/null" }],
+      "/work/repo",
+    );
+    assert.equal(await bodyHasClosingKeyword(ctx), false);
+  });
+
+  it("still reads a regular direct file", async () => {
+    const cwd = mkdtempSync(join(tmpdir(), "github-plugin-kw-reg-"));
+    fixtures.push(cwd);
+    writeFileSync(join(cwd, "body.md"), "Closes #12\n");
+    const ctx = makeCtx([{ text: "--body-file" }, { text: "body.md" }], cwd);
+    assert.equal(await bodyHasClosingKeyword(ctx), true);
   });
 });
