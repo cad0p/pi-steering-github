@@ -28,6 +28,7 @@ All notable changes to this project will be documented in this file.
 - (closes #17) pr-merge gate must not block gh pr merge --help
 - *(rules)* Ship gh-repo-flag-before-subcommand — roster missing the -R gate (closes #19)
 - Read the direct --body-file path through core ctx.readFile (closes #67) ([#68](https://github.com/cad0p/pi-steering-github/pull/68))
+- Name each gh flag spelling once, -h as --homepage (closes #75)
 
 ### 🚜 Refactor
 
@@ -52,6 +53,7 @@ All notable changes to this project will be documented in this file.
 - Bump flags to CalVer with P3 deletion (closes #57)
 - Bump @cad0p/pi-steering-flags so the #68 release can publish (closes #69) ([#70](https://github.com/cad0p/pi-steering-github/pull/70))
 - Bump @cad0p/pi-steering to 0.2.0-20261211.0 and pi-steering-flags to 0.1.1-20261211.0 (closes #71)
+- A new build starts pi-config's own-packages run (closes #73)
 
 
 ## [Unreleased]
