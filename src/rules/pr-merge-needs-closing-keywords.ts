@@ -42,11 +42,10 @@ export const prMergeNeedsClosingKeywords = {
     subcommand: { anyOf: [["pr", "merge"]], onUnknown: "allow" },
     not: { infoOnly: { extraFlags: ["-h"] } },
     requiresFlagValue: {
-      // Subject aliases derived from the owning table entry (never a
-      // hand-built literal — requiresFlagValue takes spellings, so
-      // the entry's `aliases` are spread here; a table change flows
-      // through without a second edit site).
-      flags: [...GH_CLI_DESCRIPTOR.flags.subject.aliases],
+      // Subject aliases derived from the owning table entry. `-t` is
+      // named here: under `pr merge` it is `--subject`, and the flat
+      // table holds each spelling once, on the title row.
+      flags: [...GH_CLI_DESCRIPTOR.flags.subject.aliases, "-t"],
       matches: new RegExp(ISSUE_REF, "i"),
     },
   },

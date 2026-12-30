@@ -43,9 +43,9 @@
  *   instead of reading `h` as the subcommand. Carrying it errors at
  *   runtime; the row only affects such invalid lines.
  * - `--help`/`--version`: Fig no-args + `gh --help` agree →
- *   takesValue:false. `-h` rides on the help entry (gh/github
- *   convention; the rules' `infoOnly` carve-out names the same `-h` —
- *   see the `-h` COLLISION ALARM below).
+ *   takesValue:false. `-h` is not on the help entry: the rules'
+ *   `infoOnly` carve-out names it itself (see the `-h` COLLISION
+ *   ALARM below).
  * - Rule-queried values (existing): `-F/--body-file`, `-b/--body`,
  *   `-t/--title` (`pr|issue create|edit`), `--subject`+`-t` (`pr merge`
  *   subject; `-t` shared — all value, no arity alarm), seed
@@ -129,16 +129,17 @@
  *   `args`, `gh help repo create`; inherited FLAGS there list only
  *   `--help`, so `-h` is homepage in that context) vs boolean help
  *   (`-h/--help` — gh/github convention, the rules' `infoOnly`
- *   `extraFlags: ["-h"]`). LOCAL: takesValue:true (homepage row; the
- *   help entry keeps `-h` as a bool spelling but consumption derives
- *   true from the homepage row). Why: `gh -h URL repo create …` must
+ *   `extraFlags: ["-h"]`). LOCAL: takesValue:true (homepage row only:
+ *   the engine keeps the FIRST row that names a spelling, so a `-h` on
+ *   the help row as well made it a bool). Why: `gh -h URL repo create …` must
  *   hide the URL or the seed gate under-extracts (fail-open); help
  *   forms (`gh … -h`, `gh … --help`) still exempt via the token-level
  *   `infoOnly` leaf (unaffected — it uses its own bool entries, not
  *   table consumption) and error/allow safely at runtime — accepted,
  *   FOR CORE.
  * - Shared shorts with NO arity collision (all sides value-taking —
- *   no alarm, consuming set dedupes, noted for the record): `-t`
+ *   no alarm; each spelling is on ONE row, the first named here, since
+ *   the engine warns about a second and ignores it): `-t`
  *   (`--title` + `--subject` + `--team`), `-l` (`--license` +
  *   `--label`), `-p` (`--template` + `--project`), `--template` long
  *   (`-p` repo + `-T` pr/issue).
@@ -195,9 +196,9 @@ export const GH_CLI_DESCRIPTOR = {
       aliases: ["--title", "-t"],
       takesValue: true,
     },
-    /** `--subject` (+ `-t`) — `pr merge` squash-commit subject. */
+    /** `--subject` — `pr merge` squash-commit subject; its `-t` is on the title row. */
     subject: {
-      aliases: ["--subject", "-t"],
+      aliases: ["--subject"],
       takesValue: true,
     },
     /** `--add-readme` — seed flag (bool). */
@@ -220,9 +221,9 @@ export const GH_CLI_DESCRIPTOR = {
       aliases: ["--template", "-p"],
       takesValue: true,
     },
-    /** `-h` / `--help` — bool (rides the infoOnly carve-out; see `-h` ALARM). */
+    /** `--help` — bool. `-h` is on the homepage row (see `-h` ALARM). */
     help: {
-      aliases: ["-h", "--help"],
+      aliases: ["--help"],
       takesValue: false,
     },
     /** `--version` — bool. */
@@ -255,9 +256,9 @@ export const GH_CLI_DESCRIPTOR = {
       aliases: ["-H", "--head"],
       takesValue: true,
     },
-    // consumption-only: hides label names (shares -l with --license, both value) from hijack.
+    // consumption-only: hides label names from hijack (its -l is on the license row, both value).
     label: {
-      aliases: ["-l", "--label"],
+      aliases: ["--label"],
       takesValue: true,
     },
     // consumption-only: hides milestone names from -R hijack (CORE-ALARM -m, see header).
@@ -265,9 +266,9 @@ export const GH_CLI_DESCRIPTOR = {
       aliases: ["-m", "--milestone"],
       takesValue: true,
     },
-    // consumption-only: hides project titles (shares -p with --template, both value) from hijack.
+    // consumption-only: hides project titles from hijack (its -p is on the template row, both value).
     project: {
-      aliases: ["-p", "--project"],
+      aliases: ["--project"],
       takesValue: true,
     },
     // consumption-only: hides --recover strings from -R hijack + extraction.
@@ -320,9 +321,9 @@ export const GH_CLI_DESCRIPTOR = {
       aliases: ["--remove-project"],
       takesValue: true,
     },
-    // consumption-only: hides -T template paths (shares --template long, both value) from hijack.
+    // consumption-only: hides -T template paths from hijack (its --template is on the template row, both value).
     templateT: {
-      aliases: ["-T", "--template"],
+      aliases: ["-T"],
       takesValue: true,
     },
     // consumption-only: hides merge author emails from -R hijack + extraction.
@@ -345,9 +346,9 @@ export const GH_CLI_DESCRIPTOR = {
       aliases: ["-h", "--homepage"],
       takesValue: true,
     },
-    // consumption-only: hides remote names (shares -r, both value) from hijack (CORE-ALARM -r, see header).
+    // consumption-only: hides remote names from hijack (its -r is on the reviewer row, CORE-ALARM -r, see header).
     remote: {
-      aliases: ["-r", "--remote"],
+      aliases: ["--remote"],
       takesValue: true,
     },
     // consumption-only: hides source paths (e.g. `.`) from extraction bypass (CORE-ALARM -s, see header).
@@ -355,9 +356,9 @@ export const GH_CLI_DESCRIPTOR = {
       aliases: ["-s", "--source"],
       takesValue: true,
     },
-    // consumption-only: hides team names (shares -t, all value) from -R hijack + extraction.
+    // consumption-only: hides team names from -R hijack + extraction (its -t is on the title row, all value).
     team: {
-      aliases: ["-t", "--team"],
+      aliases: ["--team"],
       takesValue: true,
     },
     // consumption-only: hides --parent numbers/URLs from -R hijack + extraction.

@@ -69,7 +69,7 @@ describe("github plugin — pr-merge-needs-closing-keywords (declarative shape)"
     assert.deepEqual(
       rule.when?.requiresFlagValue,
       {
-        flags: [...GH_CLI_DESCRIPTOR.flags.subject.aliases],
+        flags: [...GH_CLI_DESCRIPTOR.flags.subject.aliases, "-t"],
         matches: new RegExp(ISSUE_REF, "i"),
       },
       "requiresFlagValue must pin the alias set and the ISSUE_REF match",
